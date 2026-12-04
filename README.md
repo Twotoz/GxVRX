@@ -30,6 +30,8 @@ Active development is on the Goggles2. There is no Goggles3 on hand yet, so that
 
 The root ADB tool for the Goggles2 runs in the browser over USB, with no server and no account. It works only on firmware V01.05.
 
+DJI’s official updater does not detect the Goggles 2 while root ADB is enabled. We have not yet confirmed how to update the firmware after enabling root ADB, or whether root ADB can be kept through an update.
+
 ## Safety
 
 **Only use these tools if you accept the risk of bricking your goggles. This CAN break your goggles.** Your warranty may be void. Do not fly while testing.
@@ -38,7 +40,7 @@ This project is not affiliated with DJI and does not use or distribute any DJI f
 
 ## Documentation
 
-- [USB modes, drivers and firmware updates](docs/usb-modes-and-drivers.md): the two USB modes, which driver each tool needs, and how to update the firmware and keep root ADB.
+- [USB modes, drivers and firmware updates](docs/usb-modes-and-drivers.md): USB modes, driver requirements, and the current firmware update status.
 
 ## Contribute
 
