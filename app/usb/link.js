@@ -43,7 +43,7 @@ export class UsbLink {
       }
     }
     throw new UsbLinkError(
-      `Could not open USB interface ${stream.interfaceNumber}. On Windows, bind the WinUSB driver to that interface with Zadig (https://zadig.akeo.ie/). Also close other programs that use the goggles, such as other browser tabs or vendor software.`,
+      `Could not open USB interface ${stream.interfaceNumber}. On Windows, bind the WinUSB driver to that interface with Zadig (https://zadig.akeo.ie/). Also close other programs that use the goggles, such as other browser tabs, vendor software, or adb (stop it with "adb kill-server").`,
       { cause: lastError },
     );
   }
