@@ -1,0 +1,160 @@
+/* GxVRX: dark workspace, white logo header, square corners. */
+:root {
+  color-scheme: dark;
+  --bg: #111315;
+  --panel: #191c20;
+  --panel-2: #20252b;
+  --well: #131619;
+  --line: #343940;
+  --line-strong: #414954;
+  --text: #e5e7eb;
+  --text-2: #d1d6dd;
+  --muted: #a2a9b2;
+  --accent: #3269c5;
+  --accent-hover: #3c77d7;
+  --accent-soft: #81aaf0;
+  --ok: #57c27a;
+  --brand: #e8140c;
+  --warn-bg: #302719;
+  --warn-line: #705b36;
+  --warn-text: #dec79c;
+  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; border-radius: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; color: var(--text); background: var(--bg); }
+button, input, select { font: inherit; }
+button, a, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 3px; }
+a { color: var(--muted); text-decoration: none; }
+a:hover { color: var(--text); text-decoration: underline; }
+code, kbd { font: 12px var(--mono); }
+kbd { color: #9da7b5; }
+
+.skip-link { position: absolute; left: 16px; top: -100px; padding: 12px; background: #fff; color: #24292f; z-index: 10; }
+.skip-link:focus { top: 12px; }
+
+/* Header */
+header { background: #fff; border-bottom: 1px solid #e2e5e9; color-scheme: light; }
+header :focus-visible { outline-color: #2369c7; }
+.header-inner { max-width: 1080px; margin: auto; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.logo { display: block; width: 145px; height: auto; }
+.links { display: flex; gap: 22px; }
+.links a { color: #57606a; }
+.links a:hover { color: #24292f; }
+
+/* Layout */
+.workspace { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 32px; max-width: 1080px; margin: 0 auto; padding: 0 24px; align-items: start; }
+.content-column { min-width: 0; }
+main { padding: 36px 0 24px; }
+footer { padding: 0 0 24px; color: #929aa6; font-size: 11px; }
+
+h1 { font-size: 22px; line-height: 1.3; font-weight: 600; letter-spacing: -.02em; margin: 0 0 24px; }
+.section-title { margin: 0 0 16px; font-size: 20px; line-height: 1.35; font-weight: 600; scroll-margin-top: 20px; }
+.subsection-title { margin: 22px 0 12px; font-size: 15px; font-weight: 600; }
+
+/* Views. With JavaScript the router toggles the hidden attribute. Without it,
+   the hash selects the view, so the tabs still work on a page opened as a file. */
+html:not(.js) [data-view] { display: none; }
+html:not(.js) [data-view]:target { display: block; }
+html:not(.js):not(:has([data-view]:target)) [data-view="goggles2"] { display: block; }
+
+/* Sidebar */
+.docs-sidebar { padding-top: 36px; position: sticky; top: 0; }
+.docs-sidebar details { border: 0; margin: 0; padding: 0; }
+.docs-sidebar summary { font-size: 12px; font-weight: 600; color: var(--text-2); padding: 0 10px 12px; min-height: 0; list-style: none; }
+.docs-sidebar summary::-webkit-details-marker { display: none; }
+.docs-links { display: flex; flex-direction: column; gap: 2px; }
+.docs-links a { display: block; padding: 10px; color: var(--muted); font-size: 13px; }
+.docs-links a:hover { color: var(--text); background: var(--panel-2); text-decoration: none; }
+.docs-links a[aria-current="page"],
+.docs-links a[data-view-link="goggles2"]:is(html:not(.js):not(:has([data-view]:target)) *),
+.docs-links a[data-view-link="goggles3"]:is(html:not(.js):has(#goggles3:target) *) { color: var(--text); background: var(--panel-2); font-weight: 600; box-shadow: inset 3px 0 0 var(--brand); }
+
+/* Surfaces */
+.panel { background: var(--panel); border: 1px solid var(--line); padding: 24px; }
+.panel-intro { margin: 0 0 20px; max-width: 70ch; }
+.warning { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-text); padding: 12px; font-size: 13px; margin-bottom: 20px; }
+.info-box { padding: 12px; background: var(--well); border: 1px solid var(--line); }
+.info-row { display: flex; gap: 12px; font-size: 12px; margin: 4px 0; }
+.info-label { width: 70px; flex-shrink: 0; color: var(--muted); }
+.info-value { min-width: 0; overflow-wrap: anywhere; }
+.info-value[data-state="done"] { color: var(--ok); }
+.info-value[data-state="todo"] { color: var(--muted); }
+.status-grid { margin-bottom: 20px; }
+
+/* Buttons */
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+button.action, a.action { display: inline-block; min-height: 44px; border: 1px solid var(--line-strong); background: #242a31; color: var(--text); padding: 10px 16px; cursor: pointer; white-space: nowrap; }
+button.action:hover:not(:disabled), a.action:hover { background: #303841; color: var(--text); text-decoration: none; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.primary:hover:not(:disabled) { background: var(--accent-hover); }
+button:disabled { cursor: not-allowed; opacity: .5; }
+
+/* Status readouts */
+.readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 0 0 20px; padding: 0; }
+.readouts .tile { background: var(--screen, #171b1f); border-left: 1px solid var(--line-strong); padding: 6px 10px; min-width: 0; }
+.readouts dt { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.readouts dd { margin: 2px 0 0; font: 13px var(--mono); color: #fff; overflow-wrap: anywhere; }
+.tile[data-tone="positive"] dd { color: var(--ok); }
+.tile[data-tone="warning"] dd { color: var(--warn-text); }
+.tile[data-tone="negative"] dd { color: #e5735f; }
+
+/* Collapsible help and log */
+details { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 16px; }
+summary { cursor: pointer; color: #b0b7c1; min-height: 32px; }
+.help { border: 0; padding: 0; margin-top: 20px; font-size: 13px; }
+.help p { color: var(--muted); margin: 8px 0; max-width: 70ch; }
+.help a { color: var(--accent-soft); text-decoration: underline; text-underline-offset: 3px; }
+.log { margin: 12px 0 0; padding: 16px 20px; height: 260px; overflow: auto; background: var(--well); border: 1px solid var(--line); color: #aeb6c1; font: 12px/1.7 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; resize: vertical; }
+.log-success { color: var(--ok); }
+.log-warning { color: var(--warn-text); }
+.log-error { color: #e5735f; }
+.log-frame { color: #7d8794; }
+
+/* Empty state */
+.empty-state h3 { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
+.empty-state p { max-width: 70ch; margin: 0 0 12px; color: var(--text-2); line-height: 1.7; }
+.empty-state .actions { margin-top: 20px; }
+
+/* Project information stays readable in the initial HTML, including without JavaScript. */
+.project-intro { margin-bottom: 28px; }
+.project-intro h1 { margin-bottom: 10px; font-size: clamp(22px, 2.3vw, 28px); }
+.project-intro p { max-width: 70ch; margin: 0; color: var(--text-2); }
+.project-info { margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--line); }
+.project-info h2 { margin: 0 0 16px; font-size: 20px; line-height: 1.35; font-weight: 600; }
+.project-info p { margin: 0 0 12px; color: var(--text-2); line-height: 1.7; max-width: 70ch; }
+.feature-list { margin: 0 0 12px; padding-left: 20px; color: var(--text-2); line-height: 1.7; max-width: 70ch; }
+.feature-list li { margin: 6px 0; }
+#goggles2, #goggles3, #about { scroll-margin-top: 20px; }
+
+@media (max-width: 800px) {
+  .workspace { display: block; }
+  .docs-sidebar { position: static; padding-top: 20px; }
+  .docs-sidebar details { border-bottom: 1px solid var(--line); }
+  .docs-sidebar summary { padding: 10px 0 14px; min-height: 44px; display: list-item; list-style: disclosure-closed inside; }
+  .docs-sidebar details[open] summary { list-style-type: disclosure-open; }
+  .docs-links { flex-direction: row; padding-bottom: 12px; }
+  .docs-links a { flex: 0 0 auto; }
+  .docs-links a[aria-current="page"], .docs-links a[data-view-link="goggles2"]:is(html:not(.js):not(:has([data-view]:target)) *), .docs-links a[data-view-link="goggles3"]:is(html:not(.js):has(#goggles3:target) *) { box-shadow: inset 0 -3px 0 var(--brand); }
+  main { padding-top: 24px; }
+}
+@media (max-width: 540px) {
+  .header-inner { padding: 14px 16px; gap: 12px; }
+  .logo { width: 124px; }
+  .links { gap: 6px 10px; flex-wrap: wrap; justify-content: flex-end; font-size: 12px; }
+  .workspace { padding: 0 16px; }
+  .panel { padding: 18px; }
+  .actions > * { flex: 1; }
+  .readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .info-row { flex-direction: column; gap: 2px; }
+}
+
+/* Always visible before the tools; the full disclaimer expands in place. */
+.safety-notice { margin-bottom: 22px; padding: 14px 16px; background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-text); font-size: 13px; line-height: 1.6; scroll-margin-top: 16px; }
+.safety-notice h2 { margin: 0 0 8px; color: inherit; font-size: 15px; }
+.safety-notice p { margin: 8px 0; }
+.safety-notice summary { cursor: pointer; font-weight: 600; padding: 6px 0; color: inherit; }
+.safety-notice ul { padding-left: 20px; margin: 8px 0; }
+.safety-notice li + li { margin-top: 9px; }
+.safety-notice a { color: inherit; text-decoration: underline; }

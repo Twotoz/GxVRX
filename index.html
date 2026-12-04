@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GxVRX | Open-source tools for Goggles2 and Goggles3</title>
+  <meta name="description" content="Community-built, open-source tools for Goggles2 and Goggles3: root ADB, and analog FPV as the shared goal.">
+  <link rel="icon" type="image/png" href="images/logo.png">
+  <link rel="stylesheet" href="app/styles.css">
+  <script>
+    window.setTimeout(function () {
+      if (!window.gxvrxReady) {
+        var warning = document.getElementById("notLoadedWarning");
+        if (warning) warning.hidden = false;
+      }
+    }, 1500);
+  </script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to tools</a>
+
+<header>
+  <div class="header-inner">
+    <a href="#goggles2"><img class="logo" src="images/logo.png" alt="GxVRX"></a>
+    <nav class="links" aria-label="Project links">
+      <a href="https://github.com/Twotoz/GxVRX" data-project-link>GitHub</a>
+      <a href="https://discord.gg/" data-project-link>Discord</a>
+    </nav>
+  </div>
+</header>
+
+<div class="workspace">
+  <aside class="docs-sidebar">
+    <details open>
+      <summary>Goggles</summary>
+      <nav class="docs-links" aria-label="Goggles models">
+        <a href="#goggles2" data-view-link="goggles2">Goggles2</a>
+        <a href="#goggles3" data-view-link="goggles3">Goggles3</a>
+      </nav>
+    </details>
+  </aside>
+
+  <div class="content-column">
+  <main id="main">
+    <div class="project-intro">
+      <h1>GxVRX: open-source tools for Goggles2 and Goggles3</h1>
+      <p>Community-built tooling for FPV goggles, developed in the open. The shared goal is analog FPV on both models. Today the Goggles2 has a working root ADB tool; the Goggles3 is still unexplored.</p>
+    </div>
+
+    <section class="safety-notice" id="safety">
+      <h2 id="safetyTitle">Experimental software: use at your own risk</h2>
+      <p><strong>Only use these tools if you accept the risk of bricking your goggles. This CAN break your goggles, and it can happen without warning.</strong> There is no guarantee that a device can be recovered afterwards.</p>
+      <p>This site is not affiliated with DJI and does not use or distribute any DJI firmware. Everything here is made by the community, for the community.</p>
+      <details>
+        <summary>Read the full disclaimer</summary>
+        <ul>
+          <li><strong>Modifying your goggles can brick them.</strong> A failed write, an interrupted USB connection or an unexpected firmware state can leave the device unusable.</li>
+          <li><strong>Your warranty may be void.</strong> The manufacturer does not support modified devices and can refuse repairs.</li>
+          <li><strong>Settings can change or be lost.</strong> The tools write to the device. Back up anything you want to keep first.</li>
+          <li><strong>Do not fly while testing.</strong> Video or power can disappear without warning. A loss of video in flight can lead to a crash, property damage or serious injury.</li>
+          <li><strong>You are responsible.</strong> The software is provided as is, without warranty of any kind. Nothing here has been endorsed by the manufacturer.</li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- Goggles2 -->
+    <section id="goggles2" data-view="goggles2">
+      <h2 class="section-title">Goggles2</h2>
+
+      <div class="info-box status-grid">
+        <div class="info-row"><span class="info-label">Root ADB</span><span class="info-value" data-state="done">Supported (firmware V01.05)</span></div>
+        <div class="info-row"><span class="info-label">Analog</span><span class="info-value" data-state="todo">Not yet</span></div>
+      </div>
+
+      <h3 class="subsection-title">Root ADB over USB</h3>
+      <div class="panel">
+        <p class="text-muted panel-intro">Connect the goggles with USB-C, power them on, and press <strong>Connect</strong>. The status is read automatically.</p>
+
+        <div class="warning" id="notLoadedWarning" role="status" hidden>The tool could not start because this page was opened as a local file. Open it through its web address instead.</div>
+        <div class="warning" id="unsupportedWarning" role="status" hidden>USB needs a desktop browser with WebUSB, such as Chrome or Edge.</div>
+
+        <dl class="readouts" data-status>
+          <div class="tile" data-tile="device"><dt>Goggles</dt><dd data-value>not connected</dd></div>
+          <div class="tile" data-tile="firmware"><dt>Firmware</dt><dd data-value>&mdash;</dd></div>
+          <div class="tile" data-tile="ssid"><dt>Network name</dt><dd data-value>&mdash;</dd></div>
+          <div class="tile" data-tile="adb"><dt>Root ADB</dt><dd data-value>&mdash;</dd></div>
+        </dl>
+
+        <div class="actions">
+          <button type="button" id="btn-connect" class="action primary">Connect</button>
+          <button type="button" id="btn-inspect" class="action" disabled>Read status</button>
+          <button type="button" id="btn-enable" class="action" disabled>Enable root ADB</button>
+          <button type="button" id="btn-verify-adb" class="action">Verify ADB interface</button>
+        </div>
+
+        <details class="help">
+          <summary>Before you start</summary>
+          <p>The procedure only runs on firmware <strong>V01.05</strong>. Nothing is written on other versions.</p>
+          <p>Enabling root ADB creates the file <code>/data/enable_uvc</code>, which keeps a root shell available over USB, also after a reboot.</p>
+          <p>If the connection fails, Windows probably has no WinUSB driver bound to interface 4. Use <a href="https://zadig.akeo.ie/" rel="noopener" target="_blank">Zadig</a> to bind one.</p>
+        </details>
+
+        <details class="help">
+          <summary>Log</summary>
+          <pre class="log" id="log"></pre>
+        </details>
+      </div>
+    </section>
+
+    <!-- Goggles3 -->
+    <section id="goggles3" data-view="goggles3">
+      <h2 class="section-title">Goggles3</h2>
+      <div class="panel empty-state">
+        <h3>Nothing here yet</h3>
+        <p>There are no Goggles3 tools at the moment. Nothing has been researched or documented for this model in this project.</p>
+        <p>Have you found something about the Goggles3, its firmware or its USB interface? Findings, documentation and code are all welcome. This project exists to figure it out together.</p>
+        <div class="actions">
+          <a class="action" href="https://github.com/Twotoz/GxVRX" data-project-link rel="noopener" target="_blank">Contribute on GitHub</a>
+        </div>
+      </div>
+      <div class="info-box status-grid">
+        <div class="info-row"><span class="info-label">Root ADB</span><span class="info-value" data-state="todo">Unknown</span></div>
+        <div class="info-row"><span class="info-label">Analog</span><span class="info-value" data-state="todo">Not yet</span></div>
+      </div>
+    </section>
+
+    <section class="project-info" id="about">
+      <h2>About GxVRX</h2>
+      <p>GxVRX is an open-source project. Everything on this site runs in your browser: there is no server and no account. The source is on GitHub, and anyone can read it, open an issue or send a pull request.</p>
+      <ul class="feature-list">
+        <li><strong>Analog FPV</strong> is the goal for both models and does not work on either yet.</li>
+        <li><strong>Goggles2</strong> currently has root ADB support only.</li>
+        <li><strong>Goggles3</strong> has no tooling yet.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>Use at your own risk. Experimental software can break your goggles.</footer>
+  </div>
+</div>
+
+<script type="module" src="app/main.js"></script>
+</body>
+</html>

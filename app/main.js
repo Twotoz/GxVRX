@@ -1,0 +1,189 @@
+import { ViewRouter } from "./ui/view-router.js";
+import { Goggles, GOGGLES, UnsupportedFirmwareError } from "./device/goggles.js";
+import { supportsAdb } from "./usb/descriptor.js";
+import { UsbLink, UsbLinkError } from "./usb/link.js";
+import { LogView } from "./ui/log-view.js";
+import { StatusPanel } from "./ui/status-panel.js";
+
+const DEVICE_FILTERS = [
+  { vendorId: GOGGLES.vendorId, productId: GOGGLES.productIdStock },
+  { vendorId: GOGGLES.vendorId, productId: GOGGLES.productIdDiagnostic },
+];
+
+const STEP_LABELS = {
+  inject: "Marker file command sent.",
+  flush: "Filesystem flushed.",
+  restore: "Original network name written back.",
+  verify: "Verifying the network name...",
+};
+
+const ENABLE_CONFIRMATION =
+  "This creates /data/enable_uvc on the goggles, which keeps root ADB enabled permanently.\n\n" +
+  "Only use this on firmware V01.05, on a device you own.\n\nContinue?";
+
+const textDecoder = new TextDecoder();
+
+// Tells the stylesheet and the loader check in index.html that scripts are running.
+document.documentElement.classList.add("js");
+window.gxvrxReady = true;
+
+class App {
+  #log;
+  #status;
+  #buttons;
+  #link = null;
+  #goggles = null;
+  #busy = false;
+  #canEnable = false;
+
+  constructor({ log, status, buttons, unsupportedWarning }) {
+    this.#log = new LogView(log);
+    this.#status = new StatusPanel(status, ["device", "firmware", "ssid", "adb"]);
+    this.#buttons = buttons;
+
+    buttons.connect.addEventListener("click", () => this.#run(() => this.#connect()));
+    buttons.inspect.addEventListener("click", () => this.#run(() => this.#inspect()));
+    buttons.enable.addEventListener("click", () => this.#confirmEnable());
+    buttons.verifyAdb.addEventListener("click", () => this.#run(() => this.#verifyAdb()));
+    window.addEventListener("beforeunload", () => this.#link?.close());
+
+    if ("usb" in navigator) {
+      this.#log.info("Ready. Connect the goggles over USB-C and press Connect.");
+    } else {
+      unsupportedWarning.hidden = false;
+      this.#log.error("WebUSB is not available. Open this page in Chrome or Edge.");
+    }
+    this.#renderButtons();
+  }
+
+  #confirmEnable() {
+    if (window.confirm(ENABLE_CONFIRMATION)) this.#run(() => this.#enable());
+  }
+
+  async #connect() {
+    const device = await navigator.usb.requestDevice({ filters: DEVICE_FILTERS });
+    await this.#attach(device);
+    await this.#inspect();
+  }
+
+  async #attach(device) {
+    const stock = device.productId === GOGGLES.productIdStock;
+    await this.#link?.close();
+    this.#link = await UsbLink.open(device, { preferredInterface: stock ? GOGGLES.stockStreamInterface : null });
+    this.#link.onDisconnect(() => this.#onDisconnect());
+    this.#goggles = new Goggles(this.#link);
+    this.#goggles.onFrame(({ direction, bytes }) => this.#log.frame(direction, bytes));
+
+    const product = `0x${device.productId.toString(16).padStart(4, "0")}`;
+    this.#status.set("device", `${device.productName || "Goggles"} (${product})`, "positive");
+    this.#status.reset("firmware", "ssid", "adb");
+    this.#log.info(
+      `Connected on interface ${this.#link.interfaceNumber}, endpoints IN ${this.#link.endpointIn} / OUT ${this.#link.endpointOut}`,
+    );
+  }
+
+  #onDisconnect() {
+    this.#log.warning("Goggles disconnected.");
+    this.#link = null;
+    this.#goggles = null;
+    this.#canEnable = false;
+    this.#status.set("device", "not connected", "negative");
+    this.#status.reset("firmware", "ssid", "adb");
+    this.#renderButtons();
+  }
+
+  async #inspect() {
+    const firmware = await this.#goggles.getFirmware();
+    const ssid = await this.#goggles.readSsid();
+    const tone = firmware.supportsInjection ? "positive" : "warning";
+
+    this.#status.set("firmware", firmware.fullVersion, tone);
+    this.#status.set("ssid", textDecoder.decode(ssid));
+    if (firmware.supportsInjection) {
+      this.#log.success(`Firmware ${firmware.version} supports the procedure.`);
+      this.#status.set("adb", "ready to enable");
+    } else {
+      this.#log.warning(`Firmware ${firmware.fullVersion} is not affected. The procedure requires V01.05.`);
+      this.#status.set("adb", "unsupported firmware", "warning");
+    }
+    this.#canEnable = firmware.supportsInjection;
+  }
+
+  async #verifyAdb() {
+    const device = await navigator.usb.requestDevice({ filters: DEVICE_FILTERS });
+    if (supportsAdb(device)) {
+      this.#status.set("adb", "active (interface present)", "positive");
+      this.#log.success(`ADB interface found on ${device.productName || "Goggles"}.`);
+    } else {
+      this.#status.set("adb", "no ADB interface", "warning");
+      this.#log.warning("This device exposes no ADB interface.");
+    }
+  }
+
+  async #enable() {
+    this.#status.set("adb", "working...");
+    try {
+      const result = await this.#goggles.enablePersistentAdb({
+        onStep: (step) => this.#log.info(STEP_LABELS[step]),
+      });
+      this.#status.set("ssid", result.ssid);
+      this.#status.set("adb", "likely active", "positive");
+      this.#log.success("Procedure finished. Press Verify ADB to confirm.");
+    } catch (error) {
+      this.#status.set("adb", "failed", "negative");
+      throw error;
+    }
+  }
+
+  /** Runs one operation exclusively, with every button disabled until it settles. */
+  async #run(operation) {
+    if (this.#busy) return;
+    this.#busy = true;
+    this.#renderButtons();
+    try {
+      await operation();
+    } catch (error) {
+      this.#log.error(describeError(error));
+    } finally {
+      this.#busy = false;
+      this.#renderButtons();
+    }
+  }
+
+  #renderButtons() {
+    const idle = !this.#busy;
+    const attached = idle && this.#link?.isOpen === true;
+    const usb = "usb" in navigator;
+    this.#buttons.connect.disabled = !idle || !usb;
+    this.#buttons.inspect.disabled = !attached;
+    this.#buttons.enable.disabled = !attached || !this.#canEnable;
+    this.#buttons.verifyAdb.disabled = !idle || !usb;
+  }
+}
+
+function describeError(error) {
+  if (error instanceof UnsupportedFirmwareError) return `Cannot enable root ADB: ${error.message}`;
+  if (error instanceof UsbLinkError) return `USB error: ${error.message}`;
+  return error?.message ?? String(error);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const byId = (id) => document.getElementById(id);
+
+  new ViewRouter({
+    links: document.querySelectorAll("[data-view-link]"),
+    views: document.querySelectorAll("[data-view]"),
+  });
+
+  new App({
+    log: byId("log"),
+    status: document.querySelector("[data-status]"),
+    unsupportedWarning: byId("unsupportedWarning"),
+    buttons: {
+      connect: byId("btn-connect"),
+      inspect: byId("btn-inspect"),
+      enable: byId("btn-enable"),
+      verifyAdb: byId("btn-verify-adb"),
+    },
+  });
+});
