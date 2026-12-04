@@ -1,7 +1,7 @@
 import { ViewRouter } from "./ui/view-router.js";
 import { AdbClient, AdbError } from "./adb/client.js";
 import { Goggles, GOGGLES, UnsupportedFirmwareError } from "./device/goggles.js";
-import { adbInterfaceNumber, supportsAdb } from "./usb/descriptor.js";
+import { adbInterfaceNumber } from "./usb/descriptor.js";
 import { UsbLink, UsbLinkError } from "./usb/link.js";
 import { LogView } from "./ui/log-view.js";
 import { StatusPanel } from "./ui/status-panel.js";
@@ -80,15 +80,32 @@ class App {
     if (device.productId === GOGGLES.productIdDiagnostic) {
       // In diagnostic mode the goggles only speak ADB. The firmware commands
       // would arrive there as noise and upset the ADB daemon, so send nothing.
-      const name = `${device.productName || "Goggles"} (0x0021)`;
-      this.#status.set("device", `${name}, diagnostic mode`, "positive");
-      this.#status.reset("firmware", "ssid");
-      this.#status.set("adb", "active (interface present)", "positive");
+      this.#showMode(device);
       this.#log.info("Firmware and network name are only readable in normal USB mode. Nothing was sent to the goggles.");
       return;
     }
     await this.#attach(device);
     await this.#inspect();
+  }
+
+  /**
+   * Shows which USB mode the chosen goggles are in, without talking to them.
+   * Diagnostic mode exposes an ADB interface; normal mode does not.
+   */
+  #showMode(device) {
+    const diagnostic = adbInterfaceNumber(device) !== null;
+    const product = `0x${device.productId.toString(16).padStart(4, "0")}`;
+    const name = `${device.productName || "Goggles"} (${product})`;
+    this.#status.set("device", diagnostic ? `${name}, diagnostic mode` : `${name}, normal mode`, "positive");
+    // These are only readable in normal mode, so do not show stale values.
+    this.#status.reset("firmware", "ssid");
+    if (diagnostic) {
+      this.#status.set("adb", "active (interface present)", "positive");
+      this.#log.success(`ADB interface found on ${name}: root ADB is enabled.`);
+    } else {
+      this.#status.set("adb", "off", "warning");
+      this.#log.warning(`${name} is in normal USB mode and exposes no ADB interface.`);
+    }
   }
 
   /** Shows the browser's device picker. Returns null when the user cancels it. */
@@ -151,14 +168,7 @@ class App {
 
   async #verifyAdb() {
     const device = await this.#pickDevice();
-    if (!device) return;
-    if (supportsAdb(device)) {
-      this.#status.set("adb", "active (interface present)", "positive");
-      this.#log.success(`ADB interface found on ${device.productName || "Goggles"}.`);
-    } else {
-      this.#status.set("adb", "no ADB interface", "warning");
-      this.#log.warning("This device exposes no ADB interface.");
-    }
+    if (device) this.#showMode(device);
   }
 
   async #enable() {
