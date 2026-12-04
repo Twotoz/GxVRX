@@ -98,6 +98,10 @@
           <p>The procedure only runs on firmware <strong>V01.05</strong>. Nothing is written on other versions.</p>
           <p>Enabling root ADB creates the file <code>/data/enable_uvc</code>, which keeps a root shell available over USB, also after a reboot.</p>
           <p>If the connection fails, Windows probably has no WinUSB driver bound to interface 4. Use <a href="https://zadig.akeo.ie/" rel="noopener" target="_blank">Zadig</a> to bind one.</p>
+          <figure class="screenshot">
+            <img src="images/instruction1.png" alt="Zadig with interface 4 of the goggles selected and WinUSB as the driver" loading="lazy" width="580" height="280">
+            <figcaption>Zadig: select the goggles interface with USB ID <code>2CA3 0020</code> and interface <code>04</code>, then set the driver to WinUSB.</figcaption>
+          </figure>
         </details>
 
         <details class="help">
