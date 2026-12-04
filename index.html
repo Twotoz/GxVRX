@@ -91,11 +91,13 @@
           <button type="button" id="btn-inspect" class="action" disabled>Read status</button>
           <button type="button" id="btn-enable" class="action" disabled>Enable root ADB</button>
           <button type="button" id="btn-verify-adb" class="action">Verify ADB interface</button>
+          <button type="button" id="btn-stock" class="action">Return to stock mode</button>
         </div>
 
         <details class="help">
           <summary>Before you start</summary>
           <p>The procedure only runs on firmware <strong>V01.05</strong>. Nothing is written on other versions.</p>
+          <p><strong>Return to stock mode</strong> removes the file again and reboots the goggles, so the manufacturer's updater recognises them. Root ADB is then off until you enable it again.</p>
           <p>Enabling root ADB creates the file <code>/data/enable_uvc</code>, which keeps a root shell available over USB, also after a reboot.</p>
           <p>If the connection fails, Windows probably has no WinUSB driver bound to interface 4. Use <a href="https://zadig.akeo.ie/" rel="noopener" target="_blank">Zadig</a> to bind one.</p>
           <figure class="screenshot">

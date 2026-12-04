@@ -1,6 +1,7 @@
 import { ViewRouter } from "./ui/view-router.js";
+import { AdbClient, AdbError } from "./adb/client.js";
 import { Goggles, GOGGLES, UnsupportedFirmwareError } from "./device/goggles.js";
-import { supportsAdb } from "./usb/descriptor.js";
+import { adbInterfaceNumber, supportsAdb } from "./usb/descriptor.js";
 import { UsbLink, UsbLinkError } from "./usb/link.js";
 import { LogView } from "./ui/log-view.js";
 import { StatusPanel } from "./ui/status-panel.js";
@@ -10,6 +11,9 @@ const DEVICE_FILTERS = [
   { vendorId: GOGGLES.vendorId, productId: GOGGLES.productIdDiagnostic },
 ];
 
+/** Marker file whose presence starts the goggles with a root shell on USB. */
+const ADB_FLAG_FILE = "/data/enable_uvc";
+
 const STEP_LABELS = {
   inject: "Marker file command sent.",
   flush: "Filesystem flushed.",
@@ -18,8 +22,12 @@ const STEP_LABELS = {
 };
 
 const ENABLE_CONFIRMATION =
-  "This creates /data/enable_uvc on the goggles, which keeps root ADB enabled permanently.\n\n" +
+  `This creates ${ADB_FLAG_FILE} on the goggles, which keeps root ADB enabled permanently.\n\n` +
   "Only use this on firmware V01.05, on a device you own.\n\nContinue?";
+
+const STOCK_CONFIRMATION =
+  `This removes ${ADB_FLAG_FILE} and reboots the goggles, so they start in their normal USB mode.\n\n` +
+  "Root ADB will be off afterwards. Continue?";
 
 const textDecoder = new TextDecoder();
 
@@ -45,6 +53,7 @@ class App {
     buttons.inspect.addEventListener("click", () => this.#run(() => this.#inspect()));
     buttons.enable.addEventListener("click", () => this.#confirmEnable());
     buttons.verifyAdb.addEventListener("click", () => this.#run(() => this.#verifyAdb()));
+    buttons.stock.addEventListener("click", () => this.#confirmReturnToStock());
     window.addEventListener("beforeunload", () => this.#link?.close());
 
     if ("usb" in navigator) {
@@ -58,6 +67,10 @@ class App {
 
   #confirmEnable() {
     if (window.confirm(ENABLE_CONFIRMATION)) this.#run(() => this.#enable());
+  }
+
+  #confirmReturnToStock() {
+    if (window.confirm(STOCK_CONFIRMATION)) this.#run(() => this.#returnToStock());
   }
 
   async #connect() {
@@ -152,6 +165,48 @@ class App {
     }
   }
 
+  /**
+   * Removes the marker file over ADB and reboots the goggles, so they start
+   * in normal USB mode again.
+   */
+  async #returnToStock() {
+    const device = await this.#pickDevice();
+    if (!device) return;
+    const adbNumber = adbInterfaceNumber(device);
+    if (adbNumber === null) {
+      this.#log.error("These goggles expose no ADB interface, so there is nothing to remove. They are already in normal USB mode.");
+      this.#status.set("adb", "not active", "warning");
+      return;
+    }
+
+    let rebootRequested = false;
+    const link = await UsbLink.open(device, { preferredInterface: adbNumber });
+    link.onDisconnect(() => {
+      this.#log.info(rebootRequested ? "Goggles are rebooting into normal USB mode." : "Goggles disconnected.");
+    });
+
+    try {
+      const client = new AdbClient(link);
+      const { banner } = await client.connect();
+      this.#log.info(`ADB connected on interface ${adbNumber}: ${banner.split("\0")[0].split("\n")[0]}`);
+      this.#status.set("device", `${device.productName || "Goggles"} (diagnostic mode)`, "positive");
+
+      await client.shell(`rm -f ${ADB_FLAG_FILE} && sync`);
+      const check = await client.shell(`[ -e ${ADB_FLAG_FILE} ] && echo STILL_THERE || echo REMOVED`);
+      if (!check.includes("REMOVED")) throw new AdbError("The marker file is still present after removing it.");
+
+      this.#status.set("adb", "removed, rebooting", "warning");
+      rebootRequested = true;
+      // The goggles drop the connection while rebooting, so no answer is expected.
+      await client.shell("reboot").catch(() => {});
+      this.#log.success("Marker file removed and reboot requested. The goggles start in normal USB mode.");
+    } finally {
+      // The one-shot disconnect listener is left in place on purpose: it still
+      // has to report the reboot once the goggles drop off the bus.
+      await link.close().catch(() => {});
+    }
+  }
+
   /** Runs one operation exclusively, with every button disabled until it settles. */
   async #run(operation) {
     if (this.#busy) return;
@@ -175,12 +230,14 @@ class App {
     this.#buttons.inspect.disabled = !attached;
     this.#buttons.enable.disabled = !attached || !this.#canEnable;
     this.#buttons.verifyAdb.disabled = !idle || !usb;
+    this.#buttons.stock.disabled = !idle || !usb;
   }
 }
 
 function describeError(error) {
   if (error instanceof UnsupportedFirmwareError) return `Cannot enable root ADB: ${error.message}`;
   if (error instanceof UsbLinkError) return `USB error: ${error.message}`;
+  if (error instanceof AdbError) return `ADB error: ${error.message}`;
   return error?.message ?? String(error);
 }
 
@@ -201,6 +258,7 @@ document.addEventListener("DOMContentLoaded", () => {
       inspect: byId("btn-inspect"),
       enable: byId("btn-enable"),
       verifyAdb: byId("btn-verify-adb"),
+      stock: byId("btn-stock"),
     },
   });
 });

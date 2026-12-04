@@ -50,13 +50,23 @@ export function findStreamInterface(device, preferredInterface = null) {
   return firstAvailable;
 }
 
+/** The interface number of the ADB interface, or null when the device has none. */
+export function adbInterfaceNumber(device) {
+  for (const { usbInterface, alternate } of alternateSettings(device)) {
+    if (isAdbDescriptor(alternate)) return usbInterface.interfaceNumber;
+  }
+  return null;
+}
+
 export function supportsAdb(device) {
-  return [...alternateSettings(device)].some(({ alternate }) =>
-    ADB_DESCRIPTORS.some(
-      ({ interfaceClass, interfaceSubclass, interfaceProtocol }) =>
-        alternate.interfaceClass === interfaceClass &&
-        alternate.interfaceSubclass === interfaceSubclass &&
-        (interfaceProtocol === undefined || alternate.interfaceProtocol === interfaceProtocol),
-    ),
+  return adbInterfaceNumber(device) !== null;
+}
+
+function isAdbDescriptor(alternate) {
+  return ADB_DESCRIPTORS.some(
+    ({ interfaceClass, interfaceSubclass, interfaceProtocol }) =>
+      alternate.interfaceClass === interfaceClass &&
+      alternate.interfaceSubclass === interfaceSubclass &&
+      (interfaceProtocol === undefined || alternate.interfaceProtocol === interfaceProtocol),
   );
 }
