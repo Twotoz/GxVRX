@@ -10,6 +10,10 @@ function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function isSameDevice(a, b) {
+  return a === b || (a?.vendorId === b.vendorId && a?.productId === b.productId && a?.serialNumber === b.serialNumber);
+}
+
 /**
  * Owns a claimed USB bulk interface. Writes raw bytes and exposes received
  * bytes as timed reads. A read that times out keeps its pending transfer so
@@ -25,7 +29,7 @@ export class UsbLink {
     this.#stream = stream;
   }
 
-  static async open(device, { preferredInterface = null } = {}) {
+  static async open(device, { preferredInterface = null, retryDelayMs = CLAIM_RETRY_DELAY_MS } = {}) {
     const stream = findStreamInterface(device, preferredInterface);
     if (!stream) throw new UsbLinkError("No bulk interface found on this device.");
 
@@ -35,11 +39,11 @@ export class UsbLink {
         return await claim(device, stream);
       } catch (error) {
         lastError = error;
-        await delay(CLAIM_RETRY_DELAY_MS);
+        if (attempt < CLAIM_ATTEMPTS - 1) await delay(retryDelayMs);
       }
     }
     throw new UsbLinkError(
-      `Could not claim USB interface ${stream.interfaceNumber}. Another program may be using it, or the interface has no WinUSB-compatible driver.`,
+      `Could not open USB interface ${stream.interfaceNumber}. On Windows, bind the WinUSB driver to that interface with Zadig (https://zadig.akeo.ie/). Also close other programs that use the goggles, such as other browser tabs or vendor software.`,
       { cause: lastError },
     );
   }
@@ -60,8 +64,17 @@ export class UsbLink {
     return this.#device.opened;
   }
 
+  /**
+   * Calls `handler` once when this goggles disconnect. Listens on navigator.usb,
+   * because the browser may hand out a fresh device object at any time.
+   */
   onDisconnect(handler) {
-    this.#device.addEventListener("disconnect", handler, { once: true });
+    const listener = (event) => {
+      if (!isSameDevice(event.device, this.#device)) return;
+      navigator.usb.removeEventListener("disconnect", listener);
+      handler();
+    };
+    navigator.usb.addEventListener("disconnect", listener);
   }
 
   async write(bytes) {

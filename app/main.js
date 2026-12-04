@@ -61,21 +61,37 @@ class App {
   }
 
   async #connect() {
-    const device = await navigator.usb.requestDevice({ filters: DEVICE_FILTERS });
+    const device = await this.#pickDevice();
+    if (!device) return;
     await this.#attach(device);
     await this.#inspect();
+  }
+
+  /** Shows the browser's device picker. Returns null when the user cancels it. */
+  async #pickDevice() {
+    try {
+      return await navigator.usb.requestDevice({ filters: DEVICE_FILTERS });
+    } catch (error) {
+      if (error?.name === "NotFoundError") {
+        this.#log.info("No device selected.");
+        return null;
+      }
+      throw error;
+    }
   }
 
   async #attach(device) {
     const stock = device.productId === GOGGLES.productIdStock;
     await this.#link?.close();
+    const product = `0x${device.productId.toString(16).padStart(4, "0")}`;
+    const name = `${device.productName || "Goggles"} (${product})`;
+    this.#log.info(`Found ${name}. Opening USB interface...`);
     this.#link = await UsbLink.open(device, { preferredInterface: stock ? GOGGLES.stockStreamInterface : null });
     this.#link.onDisconnect(() => this.#onDisconnect());
     this.#goggles = new Goggles(this.#link);
     this.#goggles.onFrame(({ direction, bytes }) => this.#log.frame(direction, bytes));
 
-    const product = `0x${device.productId.toString(16).padStart(4, "0")}`;
-    this.#status.set("device", `${device.productName || "Goggles"} (${product})`, "positive");
+    this.#status.set("device", name, "positive");
     this.#status.reset("firmware", "ssid", "adb");
     this.#log.info(
       `Connected on interface ${this.#link.interfaceNumber}, endpoints IN ${this.#link.endpointIn} / OUT ${this.#link.endpointOut}`,
@@ -110,7 +126,8 @@ class App {
   }
 
   async #verifyAdb() {
-    const device = await navigator.usb.requestDevice({ filters: DEVICE_FILTERS });
+    const device = await this.#pickDevice();
+    if (!device) return;
     if (supportsAdb(device)) {
       this.#status.set("adb", "active (interface present)", "positive");
       this.#log.success(`ADB interface found on ${device.productName || "Goggles"}.`);
