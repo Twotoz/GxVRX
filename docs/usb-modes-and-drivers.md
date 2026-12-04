@@ -36,19 +36,11 @@ The result should match the other vendor interfaces: all of interfaces 3 to 7 on
 
 The updater will not see the goggles until interface 4 has its driver again, and the browser tool cannot open interface 4 while it has. Check which driver is loaded before looking for other causes.
 
-## Updating the firmware and keeping root ADB
+## Firmware update status
 
-These steps are the intended procedure. The outcome of step 3 has not been confirmed on hardware yet.
+DJI’s official updater does not detect the Goggles 2 while root ADB is enabled. We have not yet confirmed how to update the firmware after enabling root ADB, or whether root ADB can be kept through an update.
 
-1. Connect the goggles and charge them. The updater refuses to run on a low battery.
-2. Switch interface 4 back to the updater's driver (see above) and update with the official updater.
-3. After the goggles reboot, check which USB mode they come up in:
-   - `0x0021` with an ADB interface: the marker file survived the update and root ADB is still on. Confirm it with **Verify ADB interface**.
-   - `0x0020` without ADB: the file is gone. Downgrade to firmware V01.05 with the official updater, switch interface 4 to WinUSB, and run **Enable root ADB** again.
-
-Why the file is expected to survive: on the goggles, `/data` lives on its own `userdata` partition, separate from the system partitions an update replaces. Whether the updater also erases that partition, and whether the new firmware still honours the file, is not verified.
-
-**Enable root ADB only works on firmware V01.05.** On any newer version the procedure is not available, so after an update the only way back is a downgrade.
+**Return to stock mode** turns root ADB off and returns the goggles to normal USB mode. Updating the firmware after this switch is still unverified.
 
 ## Known pitfalls
 
