@@ -1,6 +1,6 @@
 <div align="center">
 
-  <img src="images/logo.png" alt="GxVRX" width="360" />
+  <img src="images/logo.png" alt="GxVRX" width="560" />
 
   <p><strong>Open-source analog FPV for Goggles2 and Goggles3</strong></p>
   <p>Community-built tools, developed in the open. The goal: analog video on both goggles.</p>
