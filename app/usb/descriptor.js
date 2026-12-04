@@ -1,7 +1,11 @@
 /** Helpers that read stream endpoints out of USB configuration descriptors. */
 
-export const INTERFACE_CLASS_ADB = 0x42;
-export const ADB_SUBCLASS = 0x01;
+const ADB_DESCRIPTORS = Object.freeze([
+  // The usual layout: vendor-specific class, subclass 0x42, protocol 0x01.
+  { interfaceClass: 0xff, interfaceSubclass: 0x42, interfaceProtocol: 0x01 },
+  // Some devices shorten it to class 0x42, subclass 0x01.
+  { interfaceClass: 0x42, interfaceSubclass: 0x01 },
+]);
 export const ENDPOINT_TYPE_BULK = "bulk";
 
 function* alternateSettings(device) {
@@ -47,8 +51,12 @@ export function findStreamInterface(device, preferredInterface = null) {
 }
 
 export function supportsAdb(device) {
-  for (const { alternate } of alternateSettings(device)) {
-    if (alternate.interfaceClass === INTERFACE_CLASS_ADB && alternate.interfaceSubclass === ADB_SUBCLASS) return true;
-  }
-  return false;
+  return [...alternateSettings(device)].some(({ alternate }) =>
+    ADB_DESCRIPTORS.some(
+      ({ interfaceClass, interfaceSubclass, interfaceProtocol }) =>
+        alternate.interfaceClass === interfaceClass &&
+        alternate.interfaceSubclass === interfaceSubclass &&
+        (interfaceProtocol === undefined || alternate.interfaceProtocol === interfaceProtocol),
+    ),
+  );
 }
