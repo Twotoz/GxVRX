@@ -97,6 +97,7 @@
         <details class="help">
           <summary>Before you start</summary>
           <p>The procedure only runs on firmware <strong>V01.05</strong>. Nothing is written on other versions.</p>
+          <p><strong>On Windows, this tool and the official updater need different drivers</strong> on interface 4. Switch with <a href="https://zadig.akeo.ie/" rel="noopener" target="_blank">Zadig</a> for this tool, or roll the driver back for the updater. See <a href="https://github.com/Twotoz/GxVRX/blob/main/docs/usb-modes-and-drivers.md" rel="noopener" target="_blank">USB modes, drivers and firmware updates</a> for the steps.</p>
           <p><strong>Return to stock mode</strong> removes the file again and reboots the goggles, so the manufacturer's updater recognises them. Root ADB is then off until you enable it again.</p>
           <p>Enabling root ADB creates the file <code>/data/enable_uvc</code>, which keeps a root shell available over USB, also after a reboot.</p>
           <p>If the connection fails, Windows probably has no WinUSB driver bound to interface 4. Use <a href="https://zadig.akeo.ie/" rel="noopener" target="_blank">Zadig</a> to bind one.</p>

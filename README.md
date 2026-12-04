@@ -36,6 +36,10 @@ The root ADB tool for the Goggles2 runs in the browser over USB, with no server 
 
 This project is not affiliated with DJI and does not use or distribute any DJI firmware. The software is provided as is, without warranty of any kind.
 
+## Documentation
+
+- [USB modes, drivers and firmware updates](docs/usb-modes-and-drivers.md): the two USB modes, which driver each tool needs, and how to update the firmware and keep root ADB.
+
 ## Contribute
 
 Findings, documentation and code are all welcome. Open an issue or send a pull request. The Goggles3 is unexplored: every bit of information helps.
