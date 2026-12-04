@@ -38,7 +38,7 @@ kbd { color: #9da7b5; }
 header { background: #fff; border-bottom: 1px solid #e2e5e9; color-scheme: light; }
 header :focus-visible { outline-color: #2369c7; }
 .header-inner { max-width: 1080px; margin: auto; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-.logo { display: block; width: 145px; height: auto; }
+.logo { display: block; width: 230px; height: auto; }
 .links { display: flex; gap: 22px; }
 .links a { color: #57606a; }
 .links a:hover { color: #24292f; }
@@ -144,7 +144,7 @@ summary { cursor: pointer; color: #b0b7c1; min-height: 32px; }
 }
 @media (max-width: 540px) {
   .header-inner { padding: 14px 16px; gap: 12px; }
-  .logo { width: 124px; }
+  .logo { width: 170px; }
   .links { gap: 6px 10px; flex-wrap: wrap; justify-content: flex-end; font-size: 12px; }
   .workspace { padding: 0 16px; }
   .panel { padding: 18px; }
