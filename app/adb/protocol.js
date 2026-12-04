@@ -6,7 +6,7 @@
  *   4      argument 0 (depends on the command)
  *   8      argument 1 (depends on the command)
  *   12     payload length
- *   16     payload checksum (CRC32, or 0 to skip the check)
+ *   16     payload checksum (sum of the payload bytes, or 0 to skip the check)
  *   20     command with all bits inverted, used to recognise a header
  * All integers are unsigned 32-bit little endian.
  */
@@ -26,20 +26,11 @@ export const HEADER_LENGTH = 24;
 export const MAX_PAYLOAD = 256 * 1024;
 const MAGIC_MASK = 0xffffffff;
 
-const CRC32_TABLE = (() => {
-  const table = new Uint32Array(256);
-  for (let value = 0; value < 256; value += 1) {
-    let crc = value;
-    for (let bit = 0; bit < 8; bit += 1) crc = crc & 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1;
-    table[value] = crc >>> 0;
-  }
-  return table;
-})();
-
-export function crc32(bytes) {
-  let crc = 0xffffffff;
-  for (let i = 0; i < bytes.length; i += 1) crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
-  return (crc ^ 0xffffffff) >>> 0;
+/** The checksum is the plain sum of the payload bytes, despite its CRC32 name. */
+export function checksum(bytes) {
+  let sum = 0;
+  for (let i = 0; i < bytes.length; i += 1) sum = (sum + bytes[i]) >>> 0;
+  return sum;
 }
 
 export function encodePacket({ command, arg0 = 0, arg1 = 0, data = new Uint8Array(0) }) {
@@ -49,7 +40,7 @@ export function encodePacket({ command, arg0 = 0, arg1 = 0, data = new Uint8Arra
   view.setUint32(4, arg0 >>> 0, true);
   view.setUint32(8, arg1 >>> 0, true);
   view.setUint32(12, data.byteLength, true);
-  view.setUint32(16, crc32(data), true);
+  view.setUint32(16, checksum(data), true);
   view.setUint32(20, command ^ MAGIC_MASK, true);
   packet.set(data, HEADER_LENGTH);
   return packet;
@@ -80,8 +71,8 @@ export class PacketDecoder {
       const packet = this.#buffer.subarray(0, HEADER_LENGTH + length);
       this.#buffer = this.#buffer.subarray(HEADER_LENGTH + length);
       const data = packet.slice(HEADER_LENGTH);
-      const checksum = view.getUint32(16, true);
-      if (checksum !== 0 && checksum !== crc32(data)) continue;
+      const declaredChecksum = view.getUint32(16, true);
+      if (declaredChecksum !== 0 && declaredChecksum !== checksum(data)) continue;
       return { command, arg0: view.getUint32(4, true), arg1: view.getUint32(8, true), data };
     }
     return null;

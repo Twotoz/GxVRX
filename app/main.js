@@ -76,6 +76,17 @@ class App {
   async #connect() {
     const device = await this.#pickDevice();
     if (!device) return;
+
+    if (device.productId === GOGGLES.productIdDiagnostic) {
+      // In diagnostic mode the goggles only speak ADB. The firmware commands
+      // would arrive there as noise and upset the ADB daemon, so send nothing.
+      const name = `${device.productName || "Goggles"} (0x0021)`;
+      this.#status.set("device", `${name}, diagnostic mode`, "positive");
+      this.#status.reset("firmware", "ssid");
+      this.#status.set("adb", "active (interface present)", "positive");
+      this.#log.info("Firmware and network name are only readable in normal USB mode. Nothing was sent to the goggles.");
+      return;
+    }
     await this.#attach(device);
     await this.#inspect();
   }
@@ -187,6 +198,7 @@ class App {
 
     try {
       const client = new AdbClient(link);
+      client.onPacket(({ direction, bytes }) => this.#log.frame(direction, bytes));
       const { banner } = await client.connect();
       this.#log.info(`ADB connected on interface ${adbNumber}: ${banner.split("\0")[0].split("\n")[0]}`);
       this.#status.set("device", `${device.productName || "Goggles"} (diagnostic mode)`, "positive");
@@ -200,6 +212,11 @@ class App {
       // The goggles drop the connection while rebooting, so no answer is expected.
       await client.shell("reboot").catch(() => {});
       this.#log.success("Marker file removed and reboot requested. The goggles start in normal USB mode.");
+    } catch (error) {
+      if (error instanceof AdbError && /handshake/.test(error.message)) {
+        this.#log.error("The goggles did not answer ADB. Try again. If it keeps failing, unplug the USB cable, plug it back in, and press Return to stock mode without pressing Connect first.");
+      }
+      throw error;
     } finally {
       // The one-shot disconnect listener is left in place on purpose: it still
       // has to report the reboot once the goggles drop off the bus.

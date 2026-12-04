@@ -24,6 +24,7 @@ export class AdbClient {
   #decoder = new PacketDecoder();
   #nextLocalId = 1;
   #connected = false;
+  #listeners = new Set();
   #connectTimeoutMs;
   #shellTimeoutMs;
 
@@ -31,6 +32,12 @@ export class AdbClient {
     this.#link = link;
     this.#connectTimeoutMs = connectTimeoutMs;
     this.#shellTimeoutMs = shellTimeoutMs;
+  }
+
+  /** Registers a listener that receives every packet as ({ direction, bytes }). */
+  onPacket(listener) {
+    this.#listeners.add(listener);
+    return () => this.#listeners.delete(listener);
   }
 
   /** Performs the handshake. Resolves with the banner the device announces. */
@@ -76,7 +83,13 @@ export class AdbClient {
   }
 
   #send(command, arg0, arg1, data) {
-    return this.#link.write(encodePacket({ command, arg0, arg1, data }));
+    const packet = encodePacket({ command, arg0, arg1, data });
+    this.#emit("sent", packet);
+    return this.#link.write(packet);
+  }
+
+  #emit(direction, bytes) {
+    for (const listener of this.#listeners) listener({ direction, bytes });
   }
 
   async #receive(acceptedCommands, timeoutMs, timeoutMessage = "The device did not answer the ADB handshake.") {
@@ -84,6 +97,7 @@ export class AdbClient {
     while (performance.now() < deadline) {
       const packet = this.#decoder.next();
       if (packet) {
+        this.#emit("received", encodePacket(packet));
         if (acceptedCommands.includes(packet.command)) return packet;
         continue;
       }
