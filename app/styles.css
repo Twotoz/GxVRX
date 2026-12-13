@@ -69,7 +69,8 @@ html:not(.js):not(:has([data-view]:target)) [data-view="goggles2"] { display: bl
 .docs-links a:hover { color: var(--text); background: var(--panel-2); text-decoration: none; }
 .docs-links a[aria-current="page"],
 .docs-links a[data-view-link="goggles2"]:is(html:not(.js):not(:has([data-view]:target)) *),
-.docs-links a[data-view-link="goggles3"]:is(html:not(.js):has(#goggles3:target) *) { color: var(--text); background: var(--panel-2); font-weight: 600; box-shadow: inset 3px 0 0 var(--brand); }
+.docs-links a[data-view-link="goggles3"]:is(html:not(.js):has(#goggles3:target) *),
+.docs-links a[data-view-link="n3"]:is(html:not(.js):has(#n3:target) *) { color: var(--text); background: var(--panel-2); font-weight: 600; box-shadow: inset 3px 0 0 var(--brand); }
 
 /* Surfaces */
 .panel { background: var(--panel); border: 1px solid var(--line); padding: 24px; }
@@ -139,7 +140,7 @@ summary { cursor: pointer; color: #b0b7c1; min-height: 32px; }
   .docs-sidebar details[open] summary { list-style-type: disclosure-open; }
   .docs-links { flex-direction: row; padding-bottom: 12px; }
   .docs-links a { flex: 0 0 auto; }
-  .docs-links a[aria-current="page"], .docs-links a[data-view-link="goggles2"]:is(html:not(.js):not(:has([data-view]:target)) *), .docs-links a[data-view-link="goggles3"]:is(html:not(.js):has(#goggles3:target) *) { box-shadow: inset 0 -3px 0 var(--brand); }
+  .docs-links a[aria-current="page"], .docs-links a[data-view-link="goggles2"]:is(html:not(.js):not(:has([data-view]:target)) *), .docs-links a[data-view-link="goggles3"]:is(html:not(.js):has(#goggles3:target) *), .docs-links a[data-view-link="n3"]:is(html:not(.js):has(#n3:target) *) { box-shadow: inset 0 -3px 0 var(--brand); }
   main { padding-top: 24px; }
 }
 @media (max-width: 540px) {

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GxVRX | Open-source tools for Goggles2 and Goggles3</title>
-  <meta name="description" content="Community-built, open-source tools for Goggles2 and Goggles3: root ADB, and analog FPV as the shared goal.">
+  <title>GxVRX | Open-source tools for Goggles2, Goggles3 and N3</title>
+  <meta name="description" content="Community-built, open-source tools for Goggles2, Goggles3 and N3: root ADB, and analog FPV as the shared goal.">
   <link rel="icon" type="image/png" href="images/logo.png">
   <link rel="stylesheet" href="app/styles.css">
   <script>
@@ -36,6 +36,7 @@
       <nav class="docs-links" aria-label="Goggles models">
         <a href="#goggles2" data-view-link="goggles2">Goggles2</a>
         <a href="#goggles3" data-view-link="goggles3">Goggles3</a>
+        <a href="#n3" data-view-link="n3">Goggles N3</a>
       </nav>
     </details>
   </aside>
@@ -43,8 +44,8 @@
   <div class="content-column">
   <main id="main">
     <div class="project-intro">
-      <h1>GxVRX: open-source tools for Goggles2 and Goggles3</h1>
-      <p>Community-built tooling for FPV goggles, developed in the open. The shared goal is analog FPV on both models. Today the Goggles2 has a working root ADB tool; the Goggles3 is still unexplored.</p>
+      <h1>GxVRX: open-source tools for Goggles2, Goggles3 and N3</h1>
+      <p>Community-built tooling for FPV goggles, developed in the open. The shared goal is analog FPV on every model. Today the Goggles2 has a persistent root ADB tool, the N3 has one for a single boot, and the Goggles3 is still unexplored.</p>
     </div>
 
     <section class="safety-notice" id="safety">
@@ -132,13 +133,61 @@
       </div>
     </section>
 
+    <!-- Goggles N3 -->
+    <section id="n3" data-view="n3">
+      <h2 class="section-title">Goggles N3</h2>
+
+      <div class="info-box status-grid">
+        <div class="info-row"><span class="info-label">Root ADB</span><span class="info-value" data-state="done">Session only (firmware 01.00.0900)</span></div>
+        <div class="info-row"><span class="info-label">Analog</span><span class="info-value" data-state="todo">Not yet</span></div>
+      </div>
+
+      <h3 class="subsection-title">Root ADB for this boot</h3>
+      <div class="panel">
+        <p class="text-muted panel-intro">Connect the N3 with USB-C, power it on, and press <strong>Connect</strong>. The stock log-export handler is probed read-only before anything runs.</p>
+
+        <div class="warning" id="n3UnsupportedWarning" role="status" hidden>USB needs a desktop browser with WebUSB, such as Chrome or Edge.</div>
+
+        <dl class="readouts" data-n3-status>
+          <div class="tile" data-tile="device"><dt>Goggles</dt><dd data-value>not connected</dd></div>
+          <div class="tile" data-tile="model"><dt>Identity</dt><dd data-value>&mdash;</dd></div>
+          <div class="tile" data-tile="handler"><dt>Handler</dt><dd data-value>&mdash;</dd></div>
+          <div class="tile" data-tile="adb"><dt>Root ADB</dt><dd data-value>&mdash;</dd></div>
+        </dl>
+
+        <div class="actions">
+          <button type="button" id="n3-connect" class="action primary">Connect</button>
+          <button type="button" id="n3-probe" class="action" disabled>Probe handler</button>
+          <button type="button" id="n3-enable" class="action" disabled>Enable root ADB</button>
+          <button type="button" id="n3-verify" class="action">Verify ADB interface</button>
+          <button type="button" id="n3-stock" class="action">Reboot to stock mode</button>
+        </div>
+
+        <details class="help">
+          <summary>Before you start</summary>
+          <p><strong>Firmware 01.00.0900 only.</strong> The handler exists on later builds, but 01.00.1000 added a character whitelist that stops the shell injection. <strong>Probe handler</strong> tells you which one you have: it runs <code>foo</code> (read-only) and then <code>foo;true</code> (a no-op). Only when both answer does <strong>Enable root ADB</strong> become available.</p>
+          <p><strong>Nothing is written to flash and nothing persists.</strong> The procedure changes the runtime USB composition; a power cycle or <strong>Reboot to stock mode</strong> brings the normal USB mode back. This tool does not install boot hooks.</p>
+          <p><strong>The USB link drops during the enable step.</strong> That is the goggles re-enumerating with the ADB interface. Unplug and replug the cable if the browser does not see them again, then press <strong>Verify ADB interface</strong>.</p>
+          <p><strong>The goggles drop USB after about five minutes without input</strong> on this firmware. Replug to continue.</p>
+          <p><strong>On Windows, interface 4 needs the WinUSB driver.</strong> See <a href="https://github.com/Twotoz/GxVRX/blob/main/docs/usb-modes-and-drivers.md" rel="noopener" target="_blank">USB modes, drivers and firmware updates</a>.</p>
+          <p>Background, evidence and open questions: <a href="https://github.com/Twotoz/GxVRX/blob/main/docs/n3.md" rel="noopener" target="_blank">Goggles N3: what carries over</a>.</p>
+        </details>
+
+        <details class="help">
+          <summary>Log</summary>
+          <pre class="log" id="n3-log"></pre>
+        </details>
+      </div>
+    </section>
+
     <section class="project-info" id="about">
       <h2>About GxVRX</h2>
       <p>GxVRX is an open-source project. Everything on this site runs in your browser: there is no server and no account. The source is on GitHub, and anyone can read it, open an issue or send a pull request.</p>
       <ul class="feature-list">
-        <li><strong>Analog FPV</strong> is the goal for both models and does not work on either yet.</li>
+        <li><strong>Analog FPV</strong> is the goal for every model and does not work on any of them yet.</li>
         <li><strong>Goggles2</strong> currently has root ADB support only.</li>
         <li><strong>Goggles3</strong> has no tooling yet.</li>
+        <li><strong>Goggles N3</strong> has root ADB for one boot, on firmware 01.00.0900.</li>
       </ul>
     </section>
   </main>

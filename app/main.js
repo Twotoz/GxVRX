@@ -4,6 +4,7 @@ import { Goggles, GOGGLES, UnsupportedFirmwareError } from "./device/goggles.js"
 import { adbInterfaceNumber } from "./usb/descriptor.js";
 import { UsbLink, UsbLinkError } from "./usb/link.js";
 import { LogView } from "./ui/log-view.js";
+import { N3App } from "./ui/n3-app.js";
 import { StatusPanel } from "./ui/status-panel.js";
 
 const DEVICE_FILTERS = [
@@ -286,6 +287,19 @@ document.addEventListener("DOMContentLoaded", () => {
       enable: byId("btn-enable"),
       verifyAdb: byId("btn-verify-adb"),
       stock: byId("btn-stock"),
+    },
+  });
+
+  new N3App({
+    log: byId("n3-log"),
+    status: document.querySelector("[data-n3-status]"),
+    unsupportedWarning: byId("n3UnsupportedWarning"),
+    buttons: {
+      connect: byId("n3-connect"),
+      probe: byId("n3-probe"),
+      enable: byId("n3-enable"),
+      verify: byId("n3-verify"),
+      stock: byId("n3-stock"),
     },
   });
 });

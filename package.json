@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Enables persistent root ADB on Goggles2 (firmware V01.05) over WebUSB. Static site, hosted on GitHub Pages.",
+  "description": "Enables root ADB on Goggles2 (persistent, firmware V01.05) and Goggles N3 (session only, firmware 01.00.0900) over WebUSB. Static site, hosted on GitHub Pages.",
   "scripts": {
     "test": "node --test \"app/**/*.test.js\""
   }
